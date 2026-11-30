@@ -1,0 +1,20 @@
+name: tts
+on:
+  push:
+    branches: [tts-gen]
+    paths: [job.json]
+permissions:
+  contents: write
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install edge-tts==7.* gTTS
+      - run: python gen.py
+      - run: |
+          git config user.name "tts-bot"; git config user.email "tts-bot@users.noreply.github.com"
+          git add out; git commit -m "tts output for $(python -c 'import json;print(json.load(open("job.json"))["id"])')" || echo nothing
+          git push
